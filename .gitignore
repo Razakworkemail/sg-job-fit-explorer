@@ -1,0 +1,14 @@
+# Cached raw downloads of public job details (rebuild with scripts/fetch_mcf_details.py)
+data/raw_*
+data/raw_*/
+
+# Never commit personal / application data
+private/
+data/private/
+*_private.csv
+
+# Python / OS
+__pycache__/
+*.pyc
+.venv/
+.DS_Store

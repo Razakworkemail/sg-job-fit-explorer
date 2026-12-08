@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<title>SG Job Fit Explorer | Where do you fit in the Singapore job market?</title>
+<meta name="description" content="Enter your education, experience and skills and see which Singapore roles and sectors you fit best, what blocks you, and which skill to learn next. Runs entirely in your browser.">
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" integrity="sha384-vsrfeLOOY6KuIYKDlmVH5UiBmgIdB1oEf7p01YgWHuqmOHfZr374+odEv96n9tNC" crossorigin="anonymous" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#results">Skip to results</a>
+<header class="topbar">
+  <div>
+    <h1>SG Job Fit Explorer</h1>
+    <p class="sub">Tell us about you. See where you fit in the Singapore job market.</p>
+  </div>
+  <p class="privacy-pill"><span aria-hidden="true">&#128274;</span> Runs 100% in your browser. Nothing you enter is sent, saved or tracked.</p>
+</header>
+
+<main id="main">
+  <section class="card" aria-labelledby="formTitle">
+    <div class="formhead">
+      <h2 id="formTitle">1. About you</h2>
+      <div class="examples" role="group" aria-label="Example profiles">
+        <span class="muted">Try an example:</span>
+        <button type="button" class="btn" id="ex1">Diploma, 3 yrs, Excel + Power BI</button>
+        <button type="button" class="btn" id="ex2">Degree, 6 yrs, SQL + Python</button>
+        <button type="button" class="btn ghost" id="btnReset">Reset</button>
+      </div>
+    </div>
+    <form id="profile" autocomplete="off" novalidate>
+      <div class="formgrid">
+        <div class="field">
+          <label for="fEdu">Highest education</label>
+          <select id="fEdu"></select>
+        </div>
+        <div class="field">
+          <label for="fYears">Years of relevant experience</label>
+          <input id="fYears" type="number" min="0" max="40" step="1" value="2" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label for="fStretch">Apply even if the job asks for more years</label>
+          <select id="fStretch">
+            <option value="0">No stretch</option>
+            <option value="1">+1 year</option>
+            <option value="2">+2 years</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fSalary">Minimum monthly salary wanted (S$)</label>
+          <input id="fSalary" type="number" min="0" max="30000" step="100" value="0" inputmode="numeric" placeholder="0 = no minimum">
+          <label class="inline"><input type="checkbox" id="fUnknownPay" checked> Still count jobs that show no salary</label>
+        </div>
+        <div class="field">
+          <label for="fStatus">Work status in Singapore</label>
+          <select id="fStatus">
+            <option value="0">Singapore citizen</option>
+            <option value="1">Permanent resident</option>
+            <option value="2">Work pass holder / foreigner</option>
+          </select>
+        </div>
+        <fieldset class="field">
+          <legend>Also true for me</legend>
+          <label class="inline"><input type="checkbox" id="fShift" checked> I can do shift work</label>
+          <label class="inline"><input type="checkbox" id="fDrive"> I hold a driving licence</label>
+        </fieldset>
+      </div>
+
+      <fieldset class="chips" aria-describedby="skillHelp">
+        <legend>Skills I have <span class="muted" id="skillHelp">(tick all that apply)</span></legend>
+        <p class="grouplabel">Tools and technical skills <span class="muted">(a job is blocked if its JD requires one you did not tick)</span></p>
+        <div class="chiprow" id="chipsGate"></div>
+        <p class="grouplabel">Core skills and competencies <span class="muted">(these describe duties in most JDs, so they feed the skill-match figure but never exclude a job)</span></p>
+        <div class="chiprow" id="chipsCore"></div>
+      </fieldset>
+
+      <div class="twocol">
+        <fieldset class="chips">
+          <legend>Languages <span class="muted">(English assumed)</span></legend>
+          <div class="chiprow" id="chipsLang"></div>
+          <p class="tiny">Only Mandarin and Japanese are common enough in these JDs to filter on. Malay, Tamil, Korean and others each appear in fewer than 0.5% of listings.</p>
+        </fieldset>
+        <fieldset class="chips">
+          <legend>Certifications I hold</legend>
+          <div class="chiprow" id="chipsCert"></div>
+        </fieldset>
+      </div>
+
+      <fieldset class="chips">
+        <legend>Roles I am targeting <span class="muted">(leave empty for all role families)</span></legend>
+        <div class="chiprow" id="chipsFam"></div>
+      </fieldset>
+
+      <details class="more" open>
+        <summary>More preferences (optional)</summary>
+        <div class="formgrid">
+          <fieldset class="chips">
+            <legend>Exclude sectors</legend>
+            <div class="chiprow" id="chipsSector"></div>
+          </fieldset>
+          <fieldset class="chips">
+            <legend>Job type</legend>
+            <div class="chiprow" id="chipsEmp"></div>
+          </fieldset>
+          <div class="field">
+            <label for="fPoster">Posted by</label>
+            <select id="fPoster">
+              <option value="">Agencies and direct employers</option>
+              <option value="0">Direct employers only</option>
+              <option value="1">Agencies only</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fSource">Listings from</label>
+            <select id="fSource">
+              <option value="">MyCareersFuture + LinkedIn</option>
+              <option value="0">MyCareersFuture only (has salaries)</option>
+              <option value="1">LinkedIn only (no salaries)</option>
+            </select>
+          </div>
+          <fieldset class="field">
+            <legend>How strict?</legend>
+            <label class="inline"><input type="checkbox" id="fStrict"> Strict: treat "preferred" skills / certificates and the employer's declared MCF minimum qualification as required</label>
+            <label class="inline"><input type="checkbox" id="fDedupe" checked> Count repeat postings (same company and title) once</label>
+          </fieldset>
+        </div>
+      </details>
+    </form>
+  </section>
+
+  <section id="results" aria-labelledby="resTitle" tabindex="-1">
+    <h2 id="resTitle" class="sectiontitle">2. Where you fit</h2>
+    <p class="headline" id="headline" aria-live="polite"></p>
+    <div class="kpis" id="kpis" aria-label="Key figures"></div>
+
+    <div class="grid two">
+      <article class="card">
+        <div class="cardhead"><h3>Best role families for you</h3>
+          <label class="sortlabel">Sort by <select id="sortFam" aria-label="Sort role families"><option value="match">Matching jobs</option><option value="fit">Fit rate</option><option value="pay">Median pay</option></select></label></div>
+        <p class="hint" id="famHint"></p>
+        <div class="chart tall"><canvas id="cFam" role="img" aria-label="Stacked bars of matching, pay-below-minimum and blocked listings per role family"></canvas></div>
+        <details><summary>Show as table</summary><div class="tbl" id="tFam"></div></details>
+      </article>
+      <article class="card">
+        <div class="cardhead"><h3>Best sectors for you</h3>
+          <label class="sortlabel">Sort by <select id="sortSec" aria-label="Sort sectors"><option value="match">Matching jobs</option><option value="fit">Fit rate</option><option value="pay">Median pay</option></select></label></div>
+        <p class="hint" id="secHint"></p>
+        <div class="chart tall"><canvas id="cSec" role="img" aria-label="Stacked bars of matching, pay-below-minimum and blocked listings per sector"></canvas></div>
+        <details><summary>Show as table</summary><div class="tbl" id="tSec"></div></details>
+      </article>
+    </div>
+
+    <div class="grid two">
+      <article class="card">
+        <h3>What is blocking you?</h3>
+        <p class="hint" id="blkHint"></p>
+        <div class="chart"><canvas id="cBlk" role="img" aria-label="Bars of listings blocked by each requirement"></canvas></div>
+        <details><summary>Show as table</summary><div class="tbl" id="tBlk"></div></details>
+      </article>
+      <article class="card">
+        <h3>Skills to learn next</h3>
+        <p class="hint" id="learnHint"></p>
+        <div class="chart"><canvas id="cLearn" role="img" aria-label="Bars of extra matching jobs unlocked by learning each skill in order"></canvas></div>
+        <details open><summary>Show as table</summary><div class="tbl" id="tLearn"></div></details>
+      </article>
+    </div>
+
+    <div class="grid two">
+      <article class="card">
+        <h3>Pay for your matching jobs</h3>
+        <p class="hint" id="payHint"></p>
+        <div class="chart"><canvas id="cPay" role="img" aria-label="Histogram of monthly pay midpoints for matching jobs"></canvas></div>
+        <details><summary>Show as table</summary><div class="tbl" id="tPay"></div></details>
+      </article>
+      <article class="card">
+        <h3>Agencies vs direct employers</h3>
+        <p class="hint" id="agHint"></p>
+        <div class="chart short"><canvas id="cAg" role="img" aria-label="Stacked bars of matching, pay-below-minimum and blocked listings for agencies and direct employers"></canvas></div>
+        <div class="tbl" id="tAg"></div>
+        <h4>Who posts the most listings (whole dataset, not filtered)</h4>
+        <div class="tbl" id="tPost"></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="card notes" aria-labelledby="aboutTitle">
+    <h2 id="aboutTitle">About this data. Read before you rely on a number</h2>
+    <ul id="aboutList"></ul>
+    <h3>How reliable is each filter?</h3>
+    <div class="tbl" id="tRel"></div>
+  </section>
+
+  <section class="card notes" aria-labelledby="privTitle">
+    <h2 id="privTitle">Privacy</h2>
+    <p>This page is a static website. Your answers are used by JavaScript in your browser to filter a list of anonymous, coded listing records that is downloaded once. There is no form submission, no server that receives your answers, no analytics, no cookies, and nothing is written to local storage. Closing or refreshing the tab clears everything. The only outside request is the Chart.js library from the jsDelivr CDN (your browser's normal request to that host).</p>
+    <p>The data contains no job titles, job descriptions, company names per listing, links or contact details. Only numeric codes (sector, role family, education level, minimum years, skill flags, salary range, agency flag, posting day).</p>
+  </section>
+</main>
+<footer>
+  <p>SG Job Fit Explorer is an independent, non-commercial tool. It is not career or legal advice and is not affiliated with MyCareersFuture, LinkedIn or any employer.</p>
+  <p>Data: public MyCareersFuture job listings and public LinkedIn job pages, collected for keyword searches 2 Nov &ndash; 2 Dec 2026. Built by Razak Saleh.</p>
+</footer>
+</body>
+</html>
