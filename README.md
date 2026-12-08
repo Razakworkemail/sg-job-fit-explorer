@@ -8,7 +8,7 @@ learn next, pay for your matching jobs, and agency vs direct employers.
 It runs **100% in your browser**: no server, no analytics, no cookies, no form submission, nothing stored.
 Built by Razak Saleh. Neutral, non-commercial; not career advice.
 
-> Status: first version, built locally. Nothing has been pushed to GitHub.
+> Live at https://razakworkemail.github.io/sg-job-fit-explorer/ (data: listings from 2 Nov to 2 Dec 2026).
 > To publish: push this folder and set GitHub Pages to *Deploy from a branch → `/docs`*.
 
 ![Example: diploma holder, 3 years, Excel + Power BI](screenshot-1.png)
